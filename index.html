@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <title>Sidequest — Find your next thing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #202a26;
+        --muted: #78817b;
+        --paper: #f7f5ef;
+        --white: #fffefa;
+        --line: #e9e7df;
+        --green: #245c4b;
+        --lime: #d3ef86;
+        --coral: #ff755d;
+        --sun: #f3c55b;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: radial-gradient(ellipse at 18% 8%, #fffef9 0, transparent 38%),
+          radial-gradient(ellipse at 85% 90%, #e8eee1 0, transparent 40%), var(--paper);
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button { color: inherit; font: inherit; }
+      button:focus-visible { outline: 3px solid #78a990; outline-offset: 3px; }
+      .app {
+        width: min(100%, 438px);
+        height: 100dvh;
+        min-height: 660px;
+        max-height: 940px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--paper);
+        position: relative;
+        box-shadow: 0 24px 80px #2c38251a;
+      }
+
+      .topbar {
+        padding: 17px 22px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex: 0 0 auto;
+      }
+      .brand { display: flex; align-items: center; gap: 9px; }
+      .brand-mark {
+        width: 35px;
+        height: 35px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        color: var(--lime);
+        background: var(--green);
+      }
+      .brand-name { font: 800 17px/1 "Manrope", sans-serif; letter-spacing: 0; }
+      .brand-name span { color: var(--green); }
+      .location-button {
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: #fffefa;
+        padding: 8px 11px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .location-button svg { color: var(--green); }
+      .location-button .chevron { color: var(--muted); }
+
+      .page { display: none; flex: 1; min-height: 0; flex-direction: column; }
+      .page.active { display: flex; }
+      .app.onboarding .topbar, .app.onboarding .bottom-nav { display: none; }
+      .onboarding-page { overflow-y: auto; }
+      .welcome-page { padding: 18px 20px 22px; gap: 17px; }
+      .welcome-photo {
+        position: relative; flex: 1 1 45%; min-height: 190px; overflow: hidden;
+        border-radius: 20px; background: #d7d4ca;
+      }
+      .welcome-photo img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+      .welcome-photo::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #15251ed9); }
+      .welcome-photo-label { position: absolute; z-index: 1; left: 15px; bottom: 14px; color: white; font-size: 10px; font-weight: 700; }
+      .welcome-copy { flex: 0 0 auto; padding: 0 2px; }
+      .welcome-copy h1 { margin: 8px 0 9px; font-size: 30px; line-height: 1.12; }
+      .welcome-copy > p:not(.eyebrow) { margin: 0; max-width: 330px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .welcome-button { height: 48px; margin-top: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .welcome-foot { margin-top: 10px !important; color: #929992 !important; font-size: 10px !important; text-align: center; }
+      .setup-page { gap: 16px; padding: 20px 22px 22px; overflow-y: auto; }
+      .setup-progress { display: flex; align-items: center; justify-content: space-between; color: var(--green); font-size: 10px; font-weight: 700; }
+      .back-button { padding: 6px 0; border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+      .setup-heading h1 { margin: 5px 0 5px; font-size: 24px; }
+      .setup-heading p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+      .setup-label { margin: 0 0 9px; font-size: 12px; font-weight: 700; }
+      .people-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      .person-choice {
+        min-height: 43px; padding: 7px 4px; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--white); color: #656f69; font-size: 11px; font-weight: 600; cursor: pointer;
+      }
+      .person-choice[aria-checked="true"] { border-color: var(--green); background: #e8eee1; color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+      .interest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .activity-choice {
+        min-height: 43px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 11px;
+        display: flex; align-items: center; gap: 7px; background: var(--white); color: #515c55;
+        text-align: left; font-size: 10px; font-weight: 600; cursor: pointer;
+      }
+      .choice-check { width: 16px; height: 16px; flex: 0 0 auto; border: 1px solid #d5d9d1; border-radius: 5px; display: grid; place-items: center; color: white; }
+      .activity-choice[aria-checked="true"] { border-color: var(--green); background: #f0f4e9; color: var(--green); }
+      .activity-choice[aria-checked="true"] .choice-check { border-color: var(--green); background: var(--green); }
+      .interest-help { margin: 8px 0 0; color: var(--muted); font-size: 10px; }
+      .account-page { gap: 14px; }
+      .account-form { display: grid; gap: 10px; }
+      .account-field { display: grid; gap: 5px; }
+      .account-field label { font-size: 11px; font-weight: 700; }
+      .account-field input {
+        width: 100%; height: 43px; padding: 0 12px; border: 1px solid var(--line);
+        border-radius: 10px; background: var(--white); color: var(--ink); font: inherit; font-size: 12px;
+      }
+      .account-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+      .setup-submit { margin-top: auto; padding-top: 4px; }
+      .setup-submit .primary-button { height: 46px; margin: 0; }
+      .group-summary { margin: 0; color: var(--muted); text-align: center; font-size: 10px; }
+      .loading-screen {
+        position: absolute; z-index: 10; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 15px; background: var(--green); color: white;
+      }
+      .loading-screen[hidden] { display: none; }
+      .loading-mark { width: 51px; height: 51px; border-radius: 17px; display: grid; place-items: center; color: var(--green); background: var(--lime); animation: mark-pulse 800ms ease-in-out infinite alternate; }
+      .loading-screen p { margin: 0; font: 700 14px "Manrope", sans-serif; }
+      .loading-screen small { color: #ffffffbd; font-size: 10px; }
+      @keyframes mark-pulse { to { transform: scale(1.08); } }
+      .discover-heading { padding: 8px 22px 11px; }
+      .eyebrow {
+        margin: 0 0 3px;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.15px;
+        text-transform: uppercase;
+      }
+      h1 { margin: 0; font: 800 23px/1.2 "Manrope", sans-serif; letter-spacing: 0; }
+      .filters {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding: 0 22px 13px;
+        scrollbar-width: none;
+      }
+      .filters::-webkit-scrollbar { display: none; }
+      .price-filter-row { display: flex; align-items: center; gap: 9px; padding: 0 22px 11px; }
+      .price-filter-label { flex: 0 0 auto; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .5px; }
+      .price-filters { flex: 1; padding: 0; gap: 6px; }
+      .price-filters .filter { padding: 6px 10px; }
+      .filter {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: transparent;
+        color: #656f69;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .filter.active { border-color: var(--green); background: var(--green); color: white; }
+
+      .deck-wrap { flex: 1; min-height: 0; padding: 0 17px 8px; position: relative; }
+      .activity-card {
+        position: absolute;
+        inset: 0 17px 8px;
+        overflow: hidden;
+        border-radius: 21px;
+        background: #d7d4ca;
+        touch-action: pan-y;
+        user-select: none;
+        box-shadow: 0 10px 24px #26392b20;
+      }
+      .activity-card img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        pointer-events: none;
+      }
+      .activity-card::after {
+        content: "";
+        position: absolute; inset: 30% 0 0;
+        background: linear-gradient(180deg, transparent 0%, #111a16a6 56%, #111a16e8 100%);
+        pointer-events: none;
+      }
+      .card-topline {
+        position: absolute; z-index: 1; top: 14px; left: 14px; right: 14px;
+        display: flex; justify-content: space-between; align-items: center;
+        pointer-events: none;
+      }
+      .match-label, .distance-label {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 7px 10px; border-radius: 99px;
+        background: #fffefaed; color: var(--ink);
+        font-size: 10px; font-weight: 700;
+      }
+      .match-label { color: var(--green); }
+      .card-content {
+        position: absolute; z-index: 1; inset: auto 19px 18px;
+        color: white; pointer-events: none;
+      }
+      .tags { display: flex; gap: 6px; margin-bottom: 8px; }
+      .tag {
+        padding: 5px 8px; border-radius: 99px;
+        background: #ffffff29; border: 1px solid #ffffff50;
+        font-size: 9px; font-weight: 700; backdrop-filter: blur(8px);
+      }
+      .activity-title { margin: 0 0 5px; font: 800 25px/1.1 "Manrope", sans-serif; letter-spacing: 0; }
+      .activity-description { margin: 0 0 13px; max-width: 310px; color: #ffffffdf; font-size: 11px; line-height: 1.45; }
+      .activity-meta {
+        padding-top: 11px; border-top: 1px solid #ffffff55;
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 10px; font-weight: 600;
+      }
+      .meta-place { display: flex; align-items: center; gap: 5px; }
+      .price { color: var(--lime); font-size: 13px; font-weight: 700; }
+      .stamp {
+        position: absolute; z-index: 2; top: 68px;
+        padding: 7px 11px; border: 3px solid currentColor; border-radius: 8px;
+        font: 800 18px/1 "Manrope", sans-serif; letter-spacing: 0;
+        opacity: 0; pointer-events: none; transform: rotate(-12deg);
+      }
+      .stamp.save { left: 15px; color: #c9ef81; }
+      .stamp.pass { right: 15px; color: #ff927d; transform: rotate(12deg); }
+      .card-enter { animation: card-in 260ms ease both; }
+      @keyframes card-in { from { opacity: .7; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .gesture-hint { display: flex; justify-content: center; gap: 5px; align-items: center; color: var(--muted); font-size: 10px; }
+      .gesture-hint svg { color: var(--green); }
+
+      .actions { height: 74px; display: flex; align-items: center; justify-content: center; gap: 22px; flex: 0 0 auto; }
+      .action-button {
+        width: 49px; height: 49px; border: 1px solid var(--line); border-radius: 50%;
+        display: grid; place-items: center; background: var(--white); cursor: pointer;
+        box-shadow: 0 4px 11px #26392b0d; transition: transform 140ms ease, box-shadow 140ms ease;
+      }
+      .action-button:hover { transform: translateY(-2px); box-shadow: 0 7px 14px #26392b18; }
+      .action-button.pass { color: var(--coral); }
+      .action-button.details { width: 40px; height: 40px; color: #89918c; }
+      .action-button.save { width: 57px; height: 57px; border: 0; color: white; background: var(--green); }
+
+      .bottom-nav {
+        height: 66px; padding: 5px 24px max(6px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line); background: #fffefa;
+        display: flex; justify-content: space-around; align-items: center; flex: 0 0 auto;
+      }
+      .nav-item {
+        min-width: 68px; border: 0; background: transparent; color: #929992;
+        display: grid; justify-items: center; gap: 3px; cursor: pointer;
+        font-size: 9px; font-weight: 600;
+      }
+      .nav-item.active { color: var(--green); }
+      .nav-icon { position: relative; }
+      .saved-count {
+        position: absolute; top: -5px; right: -9px; min-width: 15px; height: 15px;
+        padding: 0 4px; display: grid; place-items: center; border-radius: 99px;
+        color: white; background: var(--coral); font-size: 9px; font-weight: 700;
+      }
+
+      .secondary-page { padding: 18px 22px; overflow-y: auto; }
+      .page-title-row { display: flex; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+      .page-title-row h1 { font-size: 24px; }
+      .page-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .saved-list { display: grid; gap: 10px; }
+      .saved-card {
+        display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 8px; align-items: center;
+        padding: 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--white);
+      }
+      .saved-open { min-width: 0; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+      .saved-open:focus-visible { outline: 3px solid #78a990; outline-offset: 3px; border-radius: 10px; }
+      .saved-card img { width: 90px; height: 82px; object-fit: cover; border-radius: 9px; }
+      .saved-card h2 { margin: 0 0 5px; font: 700 13px/1.25 "Manrope", sans-serif; }
+      .saved-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+      .saved-card .saved-price { margin-top: 5px; color: var(--green); font-weight: 700; }
+      .saved-card .saved-directions { margin-top: 5px; color: var(--green); font-size: 10px; font-weight: 700; }
+      .remove-save { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f5f2eb; color: var(--coral); cursor: pointer; }
+      .menu-profile { display: flex; align-items: center; gap: 12px; padding: 3px 0 17px; border-bottom: 1px solid var(--line); }
+      .profile-avatar { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 16px; background: var(--green); color: var(--lime); font: 800 15px "Manrope", sans-serif; }
+      .profile-copy { min-width: 0; flex: 1; }
+      .profile-copy h2 { margin: 0 0 3px; font: 700 14px "Manrope", sans-serif; }
+      .profile-copy p { margin: 0; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; }
+      .profile-edit { border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 700; cursor: pointer; }
+      .settings-heading { margin: 20px 0 7px; font: 700 14px "Manrope", sans-serif; }
+      .setting-row { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+      .setting-copy strong { display: block; font-size: 11px; }
+      .setting-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+      .setting-select { max-width: 120px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; font-size: 10px; }
+      .setting-toggle { width: 38px; height: 22px; accent-color: var(--green); cursor: pointer; }
+      .signout-button { margin-top: 20px; padding: 9px 0; border: 0; background: transparent; color: var(--coral); font: 700 11px "DM Sans", sans-serif; cursor: pointer; }
+      .empty-state { padding: 52px 25px; text-align: center; color: var(--muted); }
+      .empty-icon { width: 58px; height: 58px; margin: 0 auto 15px; border-radius: 19px; display: grid; place-items: center; background: #e8eee1; color: var(--green); }
+      .empty-state h2 { margin: 0 0 6px; color: var(--ink); font: 700 16px "Manrope", sans-serif; }
+      .empty-state p { margin: 0 auto 16px; max-width: 225px; font-size: 12px; line-height: 1.5; }
+      .text-button { border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+      .map-canvas {
+        position: relative; flex: 1; min-height: 280px; overflow: hidden; border-radius: 17px;
+        background-color: #e6e9dc;
+        background-image: linear-gradient(36deg, transparent 44%, #fffefa 45%, #fffefa 49%, transparent 50%),
+          linear-gradient(127deg, transparent 34%, #fffefa 35%, #fffefa 39%, transparent 40%),
+          linear-gradient(5deg, transparent 59%, #d2dfc8 60%, #d2dfc8 70%, transparent 71%),
+          linear-gradient(92deg, transparent 70%, #fffefa 71%, #fffefa 75%, transparent 76%);
+        background-size: 230px 190px, 210px 220px, 100% 100%, 220px 240px;
+      }
+      .map-river { position: absolute; width: 160%; height: 43px; top: 48%; left: -20%; transform: rotate(-18deg); background: #c8dfe0; border: 6px solid #e6e9dc; }
+      .map-label { position: absolute; color: #758174; font-size: 9px; font-weight: 700; }
+      .map-pin { position: absolute; width: 35px; height: 35px; display: grid; place-items: center; border: 3px solid white; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: var(--green); color: white; box-shadow: 0 3px 8px #18352d33; }
+      .map-pin svg { transform: rotate(45deg); }
+      .map-note { padding: 11px 2px 3px; color: var(--muted); font-size: 11px; }
+
+      .overlay {
+        position: absolute; z-index: 5; inset: 0; display: none; align-items: end;
+        background: #202a2666; backdrop-filter: blur(2px);
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        width: 100%; max-height: 88%; overflow-y: auto; padding: 13px 22px 26px;
+        border-radius: 22px 22px 0 0; background: var(--white); animation: sheet-in 200ms ease both;
+      }
+      @keyframes sheet-in { from { transform: translateY(18px); opacity: .8; } to { transform: translateY(0); opacity: 1; } }
+      .sheet-handle { width: 34px; height: 4px; margin: 0 auto 18px; border-radius: 9px; background: #dddcd5; }
+      .sheet-title { margin: 0 0 6px; font: 800 20px "Manrope", sans-serif; }
+      .sheet-copy { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .location-option {
+        width: 100%; margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+        display: flex; align-items: center; gap: 11px; text-align: left; background: white; cursor: pointer;
+      }
+      .location-option-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e8eee1; color: var(--green); }
+      .location-option strong { display: block; font-size: 12px; }
+      .location-option small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+      .location-input { width: 100%; margin-top: 14px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; outline-color: #78a990; font: inherit; font-size: 12px; }
+      .primary-button { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 11px; background: var(--green); color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .close-sheet { float: right; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f3f1ea; cursor: pointer; }
+      .detail-image { width: 100%; height: 190px; margin: 7px 0 13px; border-radius: 13px; object-fit: cover; }
+      .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 12px; }
+      .detail-row span:first-child { color: var(--muted); }
+      .toast {
+        position: absolute; z-index: 8; bottom: 80px; left: 50%; transform: translate(-50%, 10px);
+        padding: 10px 14px; border-radius: 99px; background: var(--ink); color: white;
+        font-size: 11px; font-weight: 600; opacity: 0; pointer-events: none; transition: 180ms ease; white-space: nowrap;
+      }
+      .toast.show { transform: translate(-50%, 0); opacity: 1; }
+      .desktop-note { display: none; }
+
+      @media (min-width: 700px) {
+        body { display: grid; place-items: center; padding: 22px; }
+        .app { height: min(900px, calc(100dvh - 44px)); min-height: 650px; border: 7px solid #fffefa; border-radius: 34px; }
+        .desktop-note { display: block; position: fixed; left: max(35px, calc(50% - 360px)); top: 50%; transform: translateY(-50%); width: 190px; }
+        .desktop-note .note-kicker { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .desktop-note h2 { margin: 10px 0; font: 800 24px/1.2 "Manrope", sans-serif; }
+        .desktop-note p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+      }
+      @media (max-height: 700px) and (max-width: 699px) {
+        .app { min-height: 0; }
+        .topbar { padding-top: 10px; }
+        .discover-heading { padding-top: 3px; }
+        .activity-title { font-size: 22px; }
+        .activity-description { margin-bottom: 8px; }
+        .actions { height: 64px; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="desktop-note" aria-hidden="true">
+      <span class="note-kicker">A little more out there</span>
+      <h2>Make room for a good story.</h2>
+      <p>Find something happening nearby. Keep the plans that feel like you.</p>
+    </aside>
+
+    <main class="app onboarding" id="app" aria-label="Sidequest local activity discovery app">
+      <header class="topbar">
+        <div class="brand" aria-label="Sidequest">
+          <div class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17.5 9.5 6l3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17.7" cy="5.6" r="1.5" fill="currentColor"/></svg></div>
+          <div class="brand-name">side<span>quest</span></div>
+        </div>
+        <button class="location-button" id="locationButton" aria-label="Change location">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+          <span id="locationText">Brooklyn, NY</span>
+          <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <section class="page active onboarding-page welcome-page" id="welcomePage" aria-label="Welcome to Sidequest">
+        <div class="welcome-photo">
+          <img src="https://images.unsplash.com/photo-1504851149312-7a075b496cc7?auto=format&fit=crop&w=1000&q=85" alt="A peaceful outdoor adventure waiting nearby" />
+          <span class="welcome-photo-label">YOUR CITY, A LITTLE MORE OPEN</span>
+        </div>
+        <div class="welcome-copy">
+          <p class="eyebrow">WELCOME TO SIDEQUEST</p>
+          <h1>Get out there.<br />Find your next thing.</h1>
+          <p>Discover local plans that fit your mood, your crew, and the day ahead.</p>
+          <button class="primary-button welcome-button" id="welcomeStart"><span id="welcomeActionLabel">Create an account to continue</span><span aria-hidden="true">→</span></button>
+          <p class="welcome-foot">A few good picks are just around the corner.</p>
+        </div>
+      </section>
+
+      <section class="page onboarding-page setup-page account-page" id="accountPage" aria-label="Create your Sidequest account">
+        <div class="setup-progress"><button class="back-button" id="accountBack">← Back</button><span>YOUR SIDEQUEST ACCOUNT</span></div>
+        <div class="setup-heading"><p class="eyebrow">A PLACE FOR YOUR PLANS</p><h1 id="accountHeading">Create your account</h1><p>Your saved activities and preferences stay together on this device.</p></div>
+        <form class="account-form" id="accountForm">
+          <div class="account-field"><label for="profileNameInput">Your name</label><input id="profileNameInput" name="name" autocomplete="name" placeholder="First name" required /></div>
+          <div class="account-field"><label for="profileEmailInput">Email address</label><input id="profileEmailInput" name="email" type="email" autocomplete="email" placeholder="you@example.com" required /></div>
+          <p class="account-note">Demo account only: details are stored in this browser, not sent to a server.</p>
+          <button class="primary-button" id="accountSubmit" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="page onboarding-page setup-page" id="preferencesPage" aria-label="Choose your activity preferences">
+        <div class="setup-progress"><button class="back-button" id="welcomeBack">← Back</button><span>MAKE IT YOURS · 1 OF 1</span></div>
+        <div class="setup-heading"><p class="eyebrow">BEFORE WE HEAD OUT</p><h1>Who’s coming along?</h1><p>We’ll find a few ideas that fit your crew and the things you enjoy.</p></div>
+        <div>
+          <p class="setup-label">Number of people</p>
+          <div class="people-options" role="radiogroup" aria-label="Number of people">
+            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="1">Just me</button>
+            <button class="person-choice" type="button" role="radio" aria-checked="true" data-people="2">2 people</button>
+            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="3-4">3–4</button>
+            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="5+">5+</button>
+          </div>
+        </div>
+        <div>
+          <p class="setup-label">What are you in the mood for?</p>
+          <div class="interest-grid" role="group" aria-label="Activity interests">
+            <button class="activity-choice" type="button" role="checkbox" aria-checked="false" data-interest="Outdoors"><span class="choice-check" aria-hidden="true"></span>Outdoors</button>
+            <button class="activity-choice" type="button" role="checkbox" aria-checked="false" data-interest="Food & drink"><span class="choice-check" aria-hidden="true"></span>Food &amp; drink</button>
+            <button class="activity-choice" type="button" role="checkbox" aria-checked="false" data-interest="Music & nightlife"><span class="choice-check" aria-hidden="true"></span>Music &amp; nightlife</button>
+            <button class="activity-choice" type="button" role="checkbox" aria-checked="false" data-interest="Arts & crafts"><span class="choice-check" aria-hidden="true"></span>Arts &amp; crafts</button>
+            <button class="activity-choice" type="button" role="checkbox" aria-checked="false" data-interest="Film"><span class="choice-check" aria-hidden="true"></span>Film</button>
+            <button class="activity-choice" type="button" role="checkbox" aria-checked="false" data-interest="Meet people"><span class="choice-check" aria-hidden="true"></span>Meet people</button>
+          </div>
+          <p class="interest-help">Choose any that sound good, or leave blank for a mix.</p>
+        </div>
+        <div class="setup-submit"><button class="primary-button" id="showPicksButton" type="button">Show me what’s nearby <span aria-hidden="true">→</span></button></div>
+      </section>
+
+      <section class="page" id="discoverPage" aria-label="Discover activities">
+        <div class="discover-heading">
+          <p class="eyebrow">A good day starts here</p>
+          <h1>What sounds like you?</h1>
+          <p class="group-summary" id="groupSummary">A few ideas near you</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filter activities">
+          <button class="filter active" data-filter="All">For you</button>
+          <button class="filter" data-filter="Tonight">Tonight</button>
+          <button class="filter" data-filter="Free">Free</button>
+          <button class="filter" data-filter="Outdoors">Outdoors</button>
+          <button class="filter" data-filter="Food">Food & drink</button>
+        </div>
+        <div class="price-filter-row">
+          <span class="price-filter-label">PRICE</span>
+          <div class="filters price-filters" role="group" aria-label="Filter by price range">
+            <button class="filter active" data-price-filter="All">Any</button>
+            <button class="filter" data-price-filter="Free">Free</button>
+            <button class="filter" data-price-filter="1-20">$1–$20</button>
+            <button class="filter" data-price-filter="21-40">$21–$40</button>
+          </div>
+        </div>
+        <div class="deck-wrap" id="deckWrap"></div>
+        <div class="gesture-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 11V5a2 2 0 1 1 4 0v5-2a2 2 0 1 1 4 0v3-1a2 2 0 1 1 4 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.7-2.9L3.5 15a2 2 0 0 1 3-2.6L8 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Swipe to save or pass · or use the buttons
+        </div>
+        <div class="actions" aria-label="Activity actions">
+          <button class="action-button pass" id="passButton" aria-label="Pass on this activity" title="Pass"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+          <button class="action-button details" id="detailsButton" aria-label="More about this activity" title="More details"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button class="action-button save" id="saveButton" aria-label="Save this activity" title="Save"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        </div>
+      </section>
+
+      <section class="page secondary-page" id="savedPage" aria-label="Saved activities">
+        <div class="page-title-row"><div><p class="eyebrow">Your shortlist</p><h1>Saved for later</h1><p class="page-subtitle">Good ideas, ready when you are.</p></div></div>
+        <div class="saved-list" id="savedList"></div>
+      </section>
+
+      <section class="page secondary-page" id="mapPage" aria-label="Map of nearby activities">
+        <div class="page-title-row"><div><p class="eyebrow">Around you</p><h1>Explore the neighborhood</h1><p class="page-subtitle" id="mapLocation">Brooklyn, NY · nearby picks</p></div></div>
+        <div class="map-canvas" aria-label="Illustrated map with nearby activity pins">
+          <div class="map-river"></div>
+          <span class="map-label" style="left:11%;top:20%">WILLIAMSBURG</span>
+          <span class="map-label" style="left:52%;top:15%">GREENPOINT</span>
+          <span class="map-label" style="left:61%;top:77%">BROOKLYN</span>
+          <span class="map-pin" style="left:26%;top:34%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg></span>
+          <span class="map-pin" style="left:58%;top:47%;background:#ff755d"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg></span>
+          <span class="map-pin" style="left:39%;top:69%;background:#d59d2d"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg></span>
+        </div>
+        <p class="map-note">Pins are sample activities in your area. Save a pick to keep it on your list.</p>
+      </section>
+
+      <section class="page secondary-page" id="menuPage" aria-label="Profile and settings">
+        <div class="page-title-row"><div><p class="eyebrow">YOUR ACCOUNT</p><h1>Profile & settings</h1></div></div>
+        <div class="menu-profile">
+          <div class="profile-avatar" id="profileAvatar">SQ</div>
+          <div class="profile-copy"><h2 id="profileName">Sidequest member</h2><p id="profileEmail">No email added</p></div>
+          <button class="profile-edit" id="editProfileButton">Edit</button>
+        </div>
+        <h2 class="settings-heading">Settings</h2>
+        <div class="setting-row"><div class="setting-copy"><strong>Language</strong><small>Preferred app language</small></div><select class="setting-select" id="languageSetting" aria-label="Preferred language"><option value="en">English</option><option value="el">Ελληνικά</option></select></div>
+        <div class="setting-row"><div class="setting-copy"><strong>Search distance</strong><small>How far away to look</small></div><select class="setting-select" id="distanceSetting" aria-label="Search distance"><option value="2">Within 2 miles</option><option value="5">Within 5 miles</option><option value="10">Within 10 miles</option><option value="25">Within 25 miles</option></select></div>
+        <div class="setting-row"><div class="setting-copy"><strong>Activity reminders</strong><small>Updates about your saved plans</small></div><input class="setting-toggle" id="reminderSetting" type="checkbox" aria-label="Activity reminders" checked /></div>
+        <button class="signout-button" id="signOutButton">Sign out</button>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="discoverPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 17.5 5.5-11.5 3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Discover</button>
+        <button class="nav-item" data-page="savedPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="saved-count" id="savedCount" hidden>0</span></span>Saved</button>
+        <button class="nav-item" data-page="mapPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="1.8"/></svg></span>Map</button>
+        <button class="nav-item" data-page="menuPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Menu</button>
+      </nav>
+
+      <div class="overlay" id="locationOverlay" role="dialog" aria-modal="true" aria-labelledby="locationTitle">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <button class="close-sheet" data-close aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <h2 class="sheet-title" id="locationTitle">Find your neighborhood</h2>
+          <p class="sheet-copy">We use your location to bring the good stuff closer. You can also search for a place.</p>
+          <button class="location-option" id="useLocationButton"><span class="location-option-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Use my current location</strong><small>Only used to find nearby activities</small></span></button>
+          <form id="locationForm"><input class="location-input" id="locationInput" placeholder="City or neighborhood" aria-label="City or neighborhood" /><button class="primary-button" type="submit">Set location</button></form>
+        </div>
+      </div>
+      <div class="overlay" id="detailsOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="sheet" id="detailSheet"></div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite" hidden>
+        <div class="loading-mark"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17.5 9.5 6l3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><circle cx="17.7" cy="5.6" r="1.5" fill="currentColor" /></svg></div>
+        <p>Finding your next good thing</p>
+        <small>Picking out a few local ideas…</small>
+      </div>
+    </main>
+
+    <script>
+      const activities = [
+        { id: 1, title: "Golden hour kayak", category: "Outdoors", time: "Today · 6:15 PM", distance: "0.8 mi", price: "$18", image: "https://images.unsplash.com/photo-1504851149312-7a075b496cc7?auto=format&fit=crop&w=1000&q=85", description: "Paddle the East River as the skyline turns gold. No experience needed, just show up ready for a little adventure.", place: "North Brooklyn Boathouse", tags: ["Outdoors", "A little adventure"], filters: ["Outdoors", "Tonight"], interests: ["Outdoors", "Meet people"] },
+        { id: 2, title: "Jazz in the garden", category: "Live music", time: "Tonight · 7:30 PM", distance: "1.2 mi", price: "Free", image: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1000&q=85", description: "A neighborhood jazz trio, string lights, and room to spread out. Bring a friend or make a new one.", place: "McCarren Park", tags: ["Live music", "Easygoing"], filters: ["Outdoors", "Tonight", "Free"], interests: ["Music & nightlife", "Outdoors", "Meet people"] },
+        { id: 3, title: "Pasta, made by hand", category: "Food & drink", time: "Today · 6:00 PM", distance: "1.5 mi", price: "$32", image: "https://images.unsplash.com/photo-1556761223-4c4282c73f77?auto=format&fit=crop&w=1000&q=85", description: "Roll, shape, and eat your way through a cozy hands-on pasta class with a local chef.", place: "Little Salt Kitchen", tags: ["Food & drink", "Make something"], filters: ["Food", "Tonight"], interests: ["Food & drink", "Meet people"] },
+        { id: 4, title: "Rooftop movie night", category: "Film", time: "Tonight · 8:00 PM", distance: "2.1 mi", price: "$12", image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1000&q=85", description: "A cult favorite under the open sky, with popcorn and a view over the rooftops.", place: "Elsewhere Rooftop", tags: ["Film", "Under the stars"], filters: ["Tonight"], interests: ["Film", "Meet people"] },
+        { id: 5, title: "Plant swap & coffee", category: "Community", time: "Sat · 10:00 AM", distance: "0.6 mi", price: "Free", image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=1000&q=85", description: "Bring a cutting, leave with a new leafy friend. Coffee and good plant advice included.", place: "Sunday House Cafe", tags: ["Community", "Slow morning"], filters: ["Free", "Outdoors"], interests: ["Outdoors", "Meet people"] },
+        { id: 6, title: "Ceramics for beginners", category: "Make something", time: "Sat · 2:00 PM", distance: "1.8 mi", price: "$25", image: "https://images.unsplash.com/photo-1565193298595-6f9c9b8a3d8b?auto=format&fit=crop&w=1000&q=85", description: "Get your hands messy at a friendly open studio. Make a small piece to take home.", place: "Mud Room Studio", tags: ["Make something", "Hands-on"], filters: ["Free"], interests: ["Arts & crafts"] }
+      ];
+
+      function readStoredValue(key, fallback) {
+        try {
+          const value = JSON.parse(localStorage.getItem(key));
+          return value ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      let profile = readStoredValue("sidequest-profile", null);
+      let saved = readStoredValue("sidequest-saved", []);
+      let settings = { distanceMiles: 5, reminders: true, language: "en", ...readStoredValue("sidequest-settings", {}) };
+      let activeFilter = "All";
+      let activePriceFilter = "All";
+      let selectedInterests = [];
+      let groupSize = "2";
+      let deck = [...activities];
+      let currentActivity = null;
+      let toastTimer;
+      const deckWrap = document.getElementById("deckWrap");
+      const toast = document.getElementById("toast");
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
+      function filteredActivities() {
+        return activities.filter((activity) => {
+          const matchesInterest = selectedInterests.length === 0 || activity.interests.some((interest) => selectedInterests.includes(interest));
+          const price = activity.price === "Free" ? 0 : Number(activity.price.replace(/[^\d.]/g, ""));
+          const distance = Number(activity.distance.replace(/[^\d.]/g, ""));
+          const matchesFilter = activeFilter === "All" || activity.filters.includes(activeFilter);
+          const matchesPrice = activePriceFilter === "All"
+            || (activePriceFilter === "Free" && price === 0)
+            || (activePriceFilter === "1-20" && price >= 1 && price <= 20)
+            || (activePriceFilter === "21-40" && price >= 21 && price <= 40);
+          const matchesDistance = !Number.isFinite(distance) || distance <= Number(settings.distanceMiles || 5);
+          return matchesInterest && matchesFilter && matchesPrice && matchesDistance;
+        });
+      }
+
+      function renderCard(animate = false) {
+        if (!currentActivity) {
+          deckWrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 17.5 5.5-11.5 3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h2>That's the neighborhood!</h2><p>You've seen all the picks for this mix. Clear your choices for a fresh batch.</p><button class="text-button" id="resetDeck">Clear choices</button></div>`;
+          document.getElementById("resetDeck").addEventListener("click", () => {
+            selectedInterests = [];
+            document.querySelectorAll("[data-interest]").forEach((button) => button.setAttribute("aria-checked", "false"));
+            activePriceFilter = "All";
+            document.querySelectorAll("[data-price-filter]").forEach((button) => button.classList.toggle("active", button.dataset.priceFilter === "All"));
+            document.querySelector('[data-filter="All"]').click();
+          });
+          return;
+        }
+        const activity = currentActivity;
+        deckWrap.innerHTML = `<article class="activity-card${animate ? " card-enter" : ""}" id="activityCard" aria-label="${escapeHtml(activity.title)}. Swipe right to save or left to pass.">
+          <img src="${activity.image}" alt="${escapeHtml(activity.title)}" draggable="false" />
+          <div class="card-topline"><span class="match-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2Z" fill="currentColor"/></svg>Picked for you</span><span class="distance-label">${escapeHtml(activity.distance)} away</span></div>
+          <span class="stamp save" id="saveStamp">LIKE</span><span class="stamp pass" id="passStamp">PASS</span>
+          <div class="card-content"><div class="tags">${activity.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div><h2 class="activity-title">${escapeHtml(activity.title)}</h2><p class="activity-description">${escapeHtml(activity.description)}</p><div class="activity-meta"><span class="meta-place"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>${escapeHtml(activity.place)} · ${escapeHtml(activity.time)}</span><span class="price">${escapeHtml(activity.price)}</span></div></div>
+        </article>`;
+        attachSwipe(document.getElementById("activityCard"));
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1700);
+      }
+
+      function advance(direction) {
+        if (!currentActivity) return;
+        const card = document.getElementById("activityCard");
+        const stamp = document.getElementById(direction === "save" ? "saveStamp" : "passStamp");
+        if (stamp) stamp.style.opacity = "1";
+        if (card) {
+          card.style.transition = "transform 220ms ease, opacity 220ms ease";
+          card.style.transform = `translateX(${direction === "save" ? "115%" : "-115%"}) rotate(${direction === "save" ? "12deg" : "-12deg"})`;
+          card.style.opacity = ".25";
+        }
+        if (direction === "save" && !saved.some((item) => item.id === currentActivity.id)) {
+          saved.push(currentActivity);
+          updateSaved();
+          showToast("Saved to your shortlist");
+        } else if (direction === "pass") {
+          showToast("On to the next one");
+        } else {
+          showToast("Already on your list");
+        }
+        setTimeout(() => {
+          deck = deck.filter((item) => item.id !== currentActivity.id);
+          currentActivity = deck[0] || null;
+          renderCard(true);
+        }, 180);
+      }
+
+      function attachSwipe(card) {
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        card.addEventListener("pointerdown", (event) => {
+          if (event.target.closest("button")) return;
+          startX = event.clientX;
+          startY = event.clientY;
+          dragging = true;
+          card.setPointerCapture(event.pointerId);
+        });
+        card.addEventListener("pointermove", (event) => {
+          if (!dragging) return;
+          const dx = event.clientX - startX;
+          const dy = event.clientY - startY;
+          if (Math.abs(dx) < Math.abs(dy)) return;
+          card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+          const like = document.getElementById("saveStamp");
+          const pass = document.getElementById("passStamp");
+          if (like) like.style.opacity = dx > 35 ? Math.min((dx - 35) / 55, 1) : 0;
+          if (pass) pass.style.opacity = dx < -35 ? Math.min((-dx - 35) / 55, 1) : 0;
+        });
+        card.addEventListener("pointerup", (event) => {
+          if (!dragging) return;
+          dragging = false;
+          const dx = event.clientX - startX;
+          if (dx > 90) advance("save");
+          else if (dx < -90) advance("pass");
+          else { card.style.transition = "transform 180ms ease"; card.style.transform = ""; }
+        });
+        card.addEventListener("pointercancel", () => {
+          dragging = false;
+          card.style.transition = "transform 180ms ease";
+          card.style.transform = "";
+        });
+      }
+
+      function updateSaved() {
+        try {
+          localStorage.setItem("sidequest-saved", JSON.stringify(saved));
+        } catch { /* The saved list still works for the current session. */ }
+        const count = document.getElementById("savedCount");
+        count.hidden = saved.length === 0;
+        count.textContent = saved.length;
+        const list = document.getElementById("savedList");
+        if (!saved.length) {
+          list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h2>Your next favorite is out there</h2><p>Save an activity you like and it will be waiting here.</p><button class="text-button" data-go-discover>Explore activities</button></div>`;
+          list.querySelector("[data-go-discover]").addEventListener("click", () => switchPage("discoverPage"));
+          return;
+        }
+        list.innerHTML = saved.map((activity) => `<article class="saved-card"><a class="saved-open" href="${escapeHtml(directionsUrl(activity))}" target="_blank" rel="noopener" aria-label="Get directions to ${escapeHtml(activity.title)} at ${escapeHtml(activity.place)}"><img src="${activity.image}" alt=""/><div><h2>${escapeHtml(activity.title)}</h2><p>${escapeHtml(activity.place)}<br/>${escapeHtml(activity.time)}</p><p class="saved-price">${escapeHtml(activity.price)} · ${escapeHtml(activity.distance)}</p><p class="saved-directions">Get directions →</p></div></a><button class="remove-save" data-remove="${activity.id}" aria-label="Remove ${escapeHtml(activity.title)} from saved">×</button></article>`).join("");
+        list.querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => {
+          saved = saved.filter((item) => item.id !== Number(button.dataset.remove));
+          updateSaved();
+          showToast("Removed from your shortlist");
+        }));
+      }
+
+      function switchPage(pageId) {
+        document.querySelectorAll(".page").forEach((page) => page.classList.toggle("active", page.id === pageId));
+        document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.page === pageId));
+        if (pageId === "savedPage") updateSaved();
+        if (pageId === "menuPage") updateProfileUI();
+      }
+
+      function directionsUrl(activity) {
+        const destination = encodeURIComponent(`${activity.place}, ${document.getElementById("locationText").textContent}`);
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return `https://maps.apple.com/?daddr=${destination}`;
+        if (/Android/.test(navigator.userAgent)) return `geo:0,0?q=${destination}`;
+        return `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+      }
+
+      function updateProfileUI() {
+        if (profile) {
+          const initials = profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+          document.getElementById("profileAvatar").textContent = initials || "SQ";
+          document.getElementById("profileName").textContent = profile.name;
+          document.getElementById("profileEmail").textContent = profile.email;
+          document.getElementById("welcomeActionLabel").textContent = `Continue as ${profile.name.split(/\s+/)[0]}`;
+        } else {
+          document.getElementById("profileAvatar").textContent = "SQ";
+          document.getElementById("profileName").textContent = "Sidequest member";
+          document.getElementById("profileEmail").textContent = "No email added";
+          document.getElementById("welcomeActionLabel").textContent = "Create an account to continue";
+        }
+        document.getElementById("distanceSetting").value = String(settings.distanceMiles || 5);
+        document.getElementById("reminderSetting").checked = settings.reminders !== false;
+        document.getElementById("languageSetting").value = settings.language === "el" ? "el" : "en";
+      }
+
+      function openAccountPage() {
+        document.getElementById("profileNameInput").value = profile?.name || "";
+        document.getElementById("profileEmailInput").value = profile?.email || "";
+        document.getElementById("accountHeading").textContent = profile ? "Your profile" : "Create your account";
+        document.getElementById("accountSubmit").innerHTML = profile ? "Save profile" : 'Create account <span aria-hidden="true">→</span>';
+        switchPage("accountPage");
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem("sidequest-settings", JSON.stringify(settings));
+        } catch { /* Settings remain active for this session. */ }
+      }
+
+      function startDiscovery() {
+        groupSize = document.querySelector('[data-people][aria-checked="true"]').dataset.people;
+        selectedInterests = [...document.querySelectorAll('[data-interest][aria-checked="true"]')].map((button) => button.dataset.interest);
+        const groupLabel = groupSize === "1" ? "just you" : `${groupSize} people`;
+        document.getElementById("groupSummary").textContent = `Picks for ${groupLabel} · selected for you`;
+        document.getElementById("app").classList.remove("onboarding");
+        document.getElementById("loadingScreen").hidden = false;
+        setTimeout(() => {
+          deck = filteredActivities();
+          currentActivity = deck[0] || null;
+          switchPage("discoverPage");
+          renderCard(true);
+          updateSaved();
+          document.getElementById("loadingScreen").hidden = true;
+        }, 650);
+      }
+
+      function openOverlay(id) {
+        document.getElementById(id).classList.add("open");
+      }
+      function closeOverlay(overlay) {
+        overlay.classList.remove("open");
+      }
+
+      function showDetails() {
+        if (!currentActivity) return;
+        const activity = currentActivity;
+        document.getElementById("detailSheet").innerHTML = `<div class="sheet-handle"></div><button class="close-sheet" data-close aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p class="eyebrow">${escapeHtml(activity.category)} · ${escapeHtml(activity.distance)} away</p><h2 class="sheet-title" id="detailTitle">${escapeHtml(activity.title)}</h2><img class="detail-image" src="${activity.image}" alt="${escapeHtml(activity.title)}"/><p class="sheet-copy">${escapeHtml(activity.description)}</p><div class="detail-row"><span>When</span><strong>${escapeHtml(activity.time)}</strong></div><div class="detail-row"><span>Where</span><strong>${escapeHtml(activity.place)}</strong></div><div class="detail-row"><span>Cost</span><strong>${escapeHtml(activity.price)}</strong></div><button class="primary-button" id="detailSave">Save this activity</button>`;
+        openOverlay("detailsOverlay");
+        document.getElementById("detailSave").addEventListener("click", () => {
+          if (!saved.some((item) => item.id === activity.id)) { saved.push(activity); updateSaved(); showToast("Saved to your shortlist"); }
+          closeOverlay(document.getElementById("detailsOverlay"));
+        });
+      }
+
+      document.getElementById("welcomeStart").addEventListener("click", () => {
+        if (profile) switchPage("preferencesPage");
+        else openAccountPage();
+      });
+      document.getElementById("accountBack").addEventListener("click", () => switchPage(profile && !document.getElementById("app").classList.contains("onboarding") ? "menuPage" : "welcomePage"));
+      document.getElementById("accountForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const returnToMenu = Boolean(profile) && !document.getElementById("app").classList.contains("onboarding");
+        profile = {
+          name: document.getElementById("profileNameInput").value.trim(),
+          email: document.getElementById("profileEmailInput").value.trim()
+        };
+        try {
+          localStorage.setItem("sidequest-profile", JSON.stringify(profile));
+        } catch { /* The demo profile remains available for this session. */ }
+        updateProfileUI();
+        switchPage(returnToMenu ? "menuPage" : "preferencesPage");
+      });
+      document.getElementById("editProfileButton").addEventListener("click", openAccountPage);
+      document.getElementById("distanceSetting").addEventListener("change", (event) => {
+        settings.distanceMiles = Number(event.target.value);
+        saveSettings();
+      });
+      document.getElementById("languageSetting").addEventListener("change", (event) => {
+        settings.language = event.target.value;
+        saveSettings();
+      });
+      document.getElementById("reminderSetting").addEventListener("change", (event) => {
+        settings.reminders = event.target.checked;
+        saveSettings();
+      });
+      document.getElementById("signOutButton").addEventListener("click", () => {
+        profile = null;
+        saved = [];
+        localStorage.removeItem("sidequest-profile");
+        localStorage.removeItem("sidequest-saved");
+        document.getElementById("app").classList.add("onboarding");
+        updateSaved();
+        updateProfileUI();
+        switchPage("welcomePage");
+      });
+      document.getElementById("welcomeBack").addEventListener("click", () => switchPage("welcomePage"));
+      document.querySelectorAll("[data-people]").forEach((button) => button.addEventListener("click", () => {
+        document.querySelectorAll("[data-people]").forEach((choice) => choice.setAttribute("aria-checked", String(choice === button)));
+      }));
+      document.querySelectorAll("[data-interest]").forEach((button) => button.addEventListener("click", () => {
+        button.setAttribute("aria-checked", String(button.getAttribute("aria-checked") !== "true"));
+      }));
+      document.getElementById("showPicksButton").addEventListener("click", startDiscovery);
+      document.getElementById("passButton").addEventListener("click", () => advance("pass"));
+      document.getElementById("saveButton").addEventListener("click", () => advance("save"));
+      document.getElementById("detailsButton").addEventListener("click", showDetails);
+      document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => switchPage(item.dataset.page)));
+      document.querySelectorAll(".filter").forEach((button) => button.addEventListener("click", () => {
+        if (button.hasAttribute("data-filter")) {
+          document.querySelectorAll("[data-filter]").forEach((filter) => filter.classList.toggle("active", filter === button));
+          activeFilter = button.dataset.filter;
+        } else {
+          document.querySelectorAll("[data-price-filter]").forEach((filter) => filter.classList.toggle("active", filter === button));
+          activePriceFilter = button.dataset.priceFilter;
+        }
+        deck = filteredActivities();
+        currentActivity = deck[0] || null;
+        renderCard(true);
+      }));
+      document.getElementById("locationButton").addEventListener("click", () => openOverlay("locationOverlay"));
+      document.addEventListener("click", (event) => {
+        const closeButton = event.target.closest("[data-close]");
+        if (closeButton) closeOverlay(closeButton.closest(".overlay"));
+      });
+      document.querySelectorAll(".overlay").forEach((overlay) => overlay.addEventListener("click", (event) => {
+        if (event.target === overlay) closeOverlay(overlay);
+      }));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") document.querySelectorAll(".overlay.open").forEach(closeOverlay);
+      });
+      document.getElementById("locationForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = document.getElementById("locationInput").value.trim();
+        if (!value) { document.getElementById("locationInput").focus(); return; }
+        document.getElementById("locationText").textContent = value;
+        document.getElementById("mapLocation").textContent = `${value} · nearby picks`;
+        closeOverlay(document.getElementById("locationOverlay"));
+        showToast(`Showing picks near ${value}`);
+      });
+      document.getElementById("useLocationButton").addEventListener("click", () => {
+        if (!navigator.geolocation) { showToast("Location isn't available in this browser"); return; }
+        const button = document.getElementById("useLocationButton");
+        button.querySelector("strong").textContent = "Finding your location…";
+        navigator.geolocation.getCurrentPosition(async (position) => {
+          let label = "Near you";
+          try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.coords.latitude}&lon=${position.coords.longitude}`);
+            if (response.ok) {
+              const data = await response.json();
+              label = data.address.neighbourhood || data.address.suburb || data.address.city || data.address.town || label;
+              if (data.address.city && label !== data.address.city) label += `, ${data.address.city}`;
+            }
+          } catch { /* The nearby label still works when reverse geocoding is unavailable. */ }
+          document.getElementById("locationText").textContent = label;
+          document.getElementById("mapLocation").textContent = `${label} · nearby picks`;
+          button.querySelector("strong").textContent = "Use my current location";
+          closeOverlay(document.getElementById("locationOverlay"));
+          showToast(`Showing picks near ${label}`);
+        }, () => {
+          button.querySelector("strong").textContent = "Use my current location";
+          showToast("Couldn't get your location. Search for a place instead.");
+        }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+      });
+
+      updateProfileUI();
+      renderCard();
+      updateSaved();
+    </script>
+  </body>
+</html>

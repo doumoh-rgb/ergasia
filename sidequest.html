@@ -117,7 +117,7 @@
       .setup-heading h1 { margin: 5px 0 5px; font-size: 24px; }
       .setup-heading p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
       .setup-label { margin: 0 0 9px; font-size: 12px; font-weight: 700; }
-      .people-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      .people-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
       .person-choice {
         min-height: 43px; padding: 7px 4px; border: 1px solid var(--line); border-radius: 10px;
         background: var(--white); color: #656f69; font-size: 11px; font-weight: 600; cursor: pointer;
@@ -155,6 +155,7 @@
       .loading-screen small { color: #ffffffbd; font-size: 10px; }
       @keyframes mark-pulse { to { transform: scale(1.08); } }
       .discover-heading { padding: 8px 22px 11px; }
+      .distance-filter { max-width: 125px; padding-right: 22px; background-color: var(--white); }
       .eyebrow {
         margin: 0 0 3px;
         color: var(--green);
@@ -172,6 +173,13 @@
         scrollbar-width: none;
       }
       .filters::-webkit-scrollbar { display: none; }
+      .filter-scroll-area { position: relative; flex: 1; min-width: 0; }
+      .filter-scroll-area .filters { width: 100%; }
+      .scrollbar-click-shield { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; height: 8px; background: transparent; cursor: default; touch-action: none; }
+      .category-filters, .price-filters { scrollbar-width: thin; scrollbar-color: #aab4aa var(--line); }
+      .category-filters::-webkit-scrollbar, .price-filters::-webkit-scrollbar { display: block; height: 6px; }
+      .category-filters::-webkit-scrollbar-track, .price-filters::-webkit-scrollbar-track { border-radius: 99px; background: var(--line); }
+      .category-filters::-webkit-scrollbar-thumb, .price-filters::-webkit-scrollbar-thumb { border-radius: 99px; background: #aab4aa; }
       .price-filter-row { display: flex; align-items: center; gap: 9px; padding: 0 22px 11px; }
       .category-filter-row { display: flex; align-items: center; gap: 9px; padding: 0 22px 10px; }
       .price-filter-label { flex: 0 0 auto; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .5px; }
@@ -221,16 +229,15 @@
       }
       .card-topline {
         position: absolute; z-index: 1; top: 14px; left: 14px; right: 14px;
-        display: flex; justify-content: space-between; align-items: center;
+        display: flex; justify-content: flex-end; align-items: center;
         pointer-events: none;
       }
-      .match-label, .distance-label {
+      .distance-label {
         display: inline-flex; align-items: center; gap: 5px;
         padding: 7px 10px; border-radius: 99px;
         background: #fffefaed; color: var(--ink);
         font-size: 10px; font-weight: 700;
       }
-      .match-label { color: var(--green); }
       .card-content {
         position: absolute; z-index: 1; inset: auto 19px 18px;
         color: white; pointer-events: none;
@@ -302,6 +309,7 @@
         display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 8px; align-items: center;
         padding: 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--white);
       }
+      .saved-card-actions { display: grid; justify-items: center; gap: 5px; }
       .saved-open { min-width: 0; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; align-items: center; color: inherit; text-decoration: none; }
       .saved-open:focus-visible { outline: 3px solid #78a990; outline-offset: 3px; border-radius: 10px; }
       .saved-card img { width: 90px; height: 82px; object-fit: cover; border-radius: 9px; }
@@ -311,6 +319,8 @@
       .saved-card .saved-price { margin-top: 5px; color: var(--green); font-weight: 700; }
       .saved-card .saved-directions { margin-top: 5px; color: var(--green); font-size: 10px; font-weight: 700; }
       .remove-save { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f5f2eb; color: var(--coral); cursor: pointer; }
+      .favorite-toggle { width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff1ed; color: var(--coral); cursor: pointer; }
+      .favorite-toggle[aria-pressed="true"] { background: var(--coral); color: white; }
       .menu-profile { display: flex; align-items: center; gap: 12px; padding: 3px 0 17px; border-bottom: 1px solid var(--line); }
       .profile-avatar { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 16px; background: var(--green); color: var(--lime); font: 800 15px "Manrope", sans-serif; }
       .profile-copy { min-width: 0; flex: 1; }
@@ -325,6 +335,7 @@
       .setting-toggle { width: 38px; height: 22px; accent-color: var(--green); cursor: pointer; }
       .signout-button { margin-top: 20px; padding: 9px 0; border: 0; background: transparent; color: var(--coral); font: 700 11px "DM Sans", sans-serif; cursor: pointer; }
       .empty-state { padding: 52px 25px; text-align: center; color: var(--muted); }
+      .empty-state.no-matches { height: 100%; padding: 16px 20px; overflow-y: auto; }
       .empty-icon { width: 58px; height: 58px; margin: 0 auto 15px; border-radius: 19px; display: grid; place-items: center; background: #e8eee1; color: var(--green); }
       .empty-state h2 { margin: 0 0 6px; color: var(--ink); font: 700 16px "Manrope", sans-serif; }
       .empty-state p { margin: 0 auto 16px; max-width: 225px; font-size: 12px; line-height: 1.5; }
@@ -366,7 +377,25 @@
       .location-option strong { display: block; font-size: 12px; }
       .location-option small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
       .location-input { width: 100%; margin-top: 14px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; outline-color: #78a990; font: inherit; font-size: 12px; }
+      .location-suggestions { margin-top: 5px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: white; }
+      .location-suggestions[hidden] { display: none; }
+      .location-suggestion { width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line); display: grid; gap: 3px; background: transparent; text-align: left; cursor: pointer; }
+      .location-suggestion:last-child { border-bottom: 0; }
+      .location-suggestion:hover, .location-suggestion[aria-selected="true"] { background: #f0f4e9; }
+      .location-suggestion strong { font-size: 11px; }
+      .location-suggestion small, .location-suggestion-status { color: var(--muted); font-size: 10px; }
+      .location-suggestion-status { min-height: 0; margin: 5px 2px 0; }
+      .location-suggestion-status:empty { display: none; }
       .primary-button { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 11px; background: var(--green); color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .maps-preview { padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #f7f5ef; }
+      .maps-preview strong { display: block; font: 700 13px "Manrope", sans-serif; }
+      .maps-preview p { margin: 5px 0 0; font-size: 12px; line-height: 1.4; }
+      .maps-preview small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+      .maps-preview-details { margin-top: 10px; }
+      .maps-preview-details[hidden] { display: none; }
+      .maps-confirm-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-top: 12px; }
+      .maps-confirm-actions .primary-button { margin: 0; }
+      .maps-cancel-button { margin-top: 0; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: transparent; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; }
       .close-sheet { float: right; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f3f1ea; cursor: pointer; }
       .detail-image { width: 100%; height: 190px; margin: 7px 0 13px; border-radius: 13px; object-fit: cover; }
       .detail-place-placeholder { margin: 7px 0 13px; padding: 25px 14px; border-radius: 13px; background: #e8eee1; color: var(--green); font: 800 17px "Manrope", sans-serif; text-align: center; }
@@ -397,6 +426,10 @@
         .activity-title { font-size: 22px; }
         .activity-description { margin-bottom: 8px; }
         .actions { height: 64px; }
+      }
+      @media (max-width: 389px) {
+        .bottom-nav { padding-right: 8px; padding-left: 8px; }
+        .nav-item { min-width: 52px; }
       }
     </style>
   </head>
@@ -452,10 +485,9 @@
         <div>
           <p class="setup-label">Number of people</p>
           <div class="people-options" role="radiogroup" aria-label="Number of people">
-            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="1">Just me</button>
-            <button class="person-choice" type="button" role="radio" aria-checked="true" data-people="2">2 people</button>
-            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="3-4">3–4</button>
-            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="5+">5+</button>
+            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="solo">Solo</button>
+            <button class="person-choice" type="button" role="radio" aria-checked="true" data-people="duo/date">Duo/Date</button>
+            <button class="person-choice" type="button" role="radio" aria-checked="false" data-people="group">Group</button>
           </div>
         </div>
         <div>
@@ -475,29 +507,46 @@
 
       <section class="page" id="discoverPage" aria-label="Discover activities">
         <div class="discover-heading">
+          <button class="back-button" id="editPeopleButton" type="button">&lt; Back</button>
           <p class="eyebrow">A good day starts here</p>
           <h1>What sounds like you?</h1>
           <p class="group-summary" id="groupSummary">A few ideas near you</p>
         </div>
-        <div class="filters" role="group" aria-label="Quick filters">
+        <div class="filters" role="group" aria-label="Quick filters and search distance">
           <button class="filter active" data-filter="All">For you</button>
+          <select class="filter distance-filter" id="distanceSetting" aria-label="Search distance">
+            <option value="3">Within 3 km</option>
+            <option value="8">Within 8 km</option>
+            <option value="16">Within 16 km</option>
+            <option value="40">Within 40 km</option>
+          </select>
         </div>
         <div class="category-filter-row">
           <span class="price-filter-label">CATEGORIES</span>
-          <div class="filters category-filters" role="group" aria-label="Activity categories">
-            <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Outdoors">Outdoors</button>
-            <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Food &amp; drink">Food &amp; drink</button>
-            <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Music &amp; nightlife">Music &amp; nightlife</button>
-            <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Arts &amp; crafts">Arts &amp; crafts</button>
-            <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Film">Film</button>
-            <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Meet people">Meet people</button>
+          <div class="filter-scroll-area">
+            <div class="filters category-filters" role="group" aria-label="Activity categories">
+              <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Outdoors">Outdoors</button>
+              <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Food &amp; drink">Food &amp; drink</button>
+              <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Music &amp; nightlife">Music &amp; nightlife</button>
+              <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Arts &amp; crafts">Arts &amp; crafts</button>
+              <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Film">Film</button>
+              <button class="filter" type="button" role="checkbox" aria-checked="false" data-discovery-interest="Meet people">Meet people</button>
+            </div>
+            <span class="scrollbar-click-shield" aria-hidden="true"></span>
           </div>
         </div>
         <div class="price-filter-row">
           <span class="price-filter-label">PRICE</span>
-          <div class="filters price-filters" role="group" aria-label="Filter by price range">
-            <button class="filter active" data-price-filter="All">Any</button>
-            <button class="filter" data-price-filter="Free">Free</button>
+          <div class="filter-scroll-area">
+            <div class="filters price-filters" role="group" aria-label="Filter by price range">
+              <button class="filter active" data-price-filter="All">Any</button>
+              <button class="filter" data-price-filter="Free">Free</button>
+              <button class="filter" data-price-filter="Under 10">Under €10</button>
+              <button class="filter" data-price-filter="10-25">€10–25</button>
+              <button class="filter" data-price-filter="25-50">€25–50</button>
+              <button class="filter" data-price-filter="Over 50">€50+</button>
+            </div>
+            <span class="scrollbar-click-shield" aria-hidden="true"></span>
           </div>
         </div>
         <div class="deck-wrap" id="deckWrap"></div>
@@ -518,6 +567,11 @@
         <div class="saved-list" id="savedList"></div>
       </section>
 
+      <section class="page secondary-page" id="favoritesPage" aria-label="Favorite activities">
+        <div class="page-title-row"><div><p class="eyebrow">Your favorites</p><h1>Favorites</h1><p class="page-subtitle">The activities you love, all in one spot.</p></div></div>
+        <div class="saved-list" id="favoritesList"></div>
+      </section>
+
       <section class="page secondary-page" id="mapPage" aria-label="Map of nearby activities">
         <div class="page-title-row"><div><p class="eyebrow">Around you</p><h1>Explore the neighborhood</h1><p class="page-subtitle" id="mapLocation">Waiting for your location</p></div></div>
         <div class="map-canvas" id="activityMap" aria-label="Map showing your current location">
@@ -536,15 +590,14 @@
           <button class="profile-edit" id="editProfileButton">Edit</button>
         </div>
         <h2 class="settings-heading">Settings</h2>
-        <div class="setting-row"><div class="setting-copy"><strong>Language</strong><small>Preferred app language</small></div><select class="setting-select" id="languageSetting" aria-label="Preferred language"><option value="en">English</option><option value="el">Ελληνικά</option></select></div>
-        <div class="setting-row"><div class="setting-copy"><strong>Search distance</strong><small>How far away to look</small></div><select class="setting-select" id="distanceSetting" aria-label="Search distance"><option value="3">Within 3 km</option><option value="8">Within 8 km</option><option value="16">Within 16 km</option><option value="40">Within 40 km</option></select></div>
         <div class="setting-row"><div class="setting-copy"><strong>Activity reminders</strong><small>Updates about your saved plans</small></div><input class="setting-toggle" id="reminderSetting" type="checkbox" aria-label="Activity reminders" checked /></div>
         <button class="signout-button" id="signOutButton">Sign out</button>
       </section>
 
       <nav class="bottom-nav" aria-label="Main navigation">
         <button class="nav-item active" data-page="discoverPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 17.5 5.5-11.5 3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Discover</button>
-        <button class="nav-item" data-page="savedPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="saved-count" id="savedCount" hidden>0</span></span>Saved</button>
+        <button class="nav-item" data-page="savedPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="saved-count" id="savedCount" hidden>0</span></span>Saved</button>
+        <button class="nav-item" data-page="favoritesPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Favorites</button>
         <button class="nav-item" data-page="mapPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="1.8"/></svg></span>Map</button>
         <button class="nav-item" data-page="menuPage"><span class="nav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Menu</button>
       </nav>
@@ -557,11 +610,35 @@
           <p class="sheet-copy">With your permission, your coordinates are sent to OpenStreetMap to find real nearby places. You can also search for a place.</p>
           <button class="location-option" id="useLocationButton"><span class="location-option-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Use my current location</strong><small>Search for nearby places</small></span></button>
           <button class="location-option" id="turnOffLocationButton" type="button" hidden><span class="location-option-icon" aria-hidden="true">×</span><span><strong>Turn off location</strong><small>Clear location and nearby results from this app</small></span></button>
-          <form id="locationForm"><input class="location-input" id="locationInput" placeholder="City or neighborhood" aria-label="City or neighborhood" /><button class="primary-button" type="submit">Set location</button></form>
+          <form id="locationForm">
+            <input class="location-input" id="locationInput" placeholder="City or neighborhood" aria-label="City or neighborhood" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="locationSuggestions" />
+            <div class="location-suggestions" id="locationSuggestions" role="listbox" aria-label="Location suggestions" hidden></div>
+            <p class="location-suggestion-status" id="locationSuggestionStatus" role="status" aria-live="polite"></p>
+            <button class="primary-button" type="submit">Set location</button>
+          </form>
         </div>
       </div>
       <div class="overlay" id="detailsOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
         <div class="sheet" id="detailSheet"></div>
+      </div>
+      <div class="overlay" id="mapsConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="mapsConfirmTitle" aria-describedby="mapsConfirmDescription mapsPreview">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <button class="close-sheet" data-close aria-label="Cancel opening Maps"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <p class="eyebrow">LEAVING SIDEQUEST</p>
+          <h2 class="sheet-title" id="mapsConfirmTitle">Open directions in Maps?</h2>
+          <p class="sheet-copy" id="mapsConfirmDescription">Review this destination before continuing.</p>
+          <div class="maps-preview" id="mapsPreview">
+            <strong id="mapsPreviewTitle"></strong>
+            <p id="mapsPreviewAddress"></p>
+            <small id="mapsPreviewLocation"></small>
+          </div>
+          <div class="maps-preview-details" id="mapsPreviewDetails" aria-label="Activity details" hidden></div>
+          <div class="maps-confirm-actions">
+            <button class="maps-cancel-button" type="button" id="cancelMapsButton">Cancel</button>
+            <button class="primary-button" type="button" id="confirmMapsButton">Open Maps</button>
+          </div>
+        </div>
       </div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite" hidden>
@@ -609,8 +686,10 @@
           distance: oldDistance ? formatKilometers(milesToKilometers(Number(oldDistance[1]))) : activity.distance
         };
       });
+      let favorites = readStoredValue("sidequest-favorites", []);
       const storedSettings = readStoredValue("sidequest-settings", {});
-      const settings = { distanceKilometers: 8, reminders: true, language: "en", ...storedSettings };
+      const settings = { distanceKilometers: 8, reminders: true, ...storedSettings };
+      delete settings.language;
       if (storedSettings.distanceKilometers != null && Number.isFinite(Number(storedSettings.distanceKilometers))) {
         settings.distanceKilometers = Number(storedSettings.distanceKilometers);
       } else if (storedSettings.distanceMiles != null && Number.isFinite(Number(storedSettings.distanceMiles))) {
@@ -620,14 +699,21 @@
       let activeFilter = "All";
       let activePriceFilter = "All";
       let selectedInterests = [];
-      let groupSize = "2";
+      let groupSize = "duo/date";
       let deck = [...activities];
       let currentActivity = null;
+      let pendingMapsActivity = null;
+      let mapsConfirmationTrigger = null;
+      let pendingMapsShouldSave = false;
       let deckExhausted = false;
       let activityMap = null;
       let userLocationMarker = null;
       let userCoordinates = null;
       let locationGeneration = 0;
+      let locationSuggestionGeneration = 0;
+      let locationSuggestionResults = [];
+      let selectedLocationSuggestion = null;
+      let locationSuggestionTimer = null;
       let locationDisabled = false;
       const activityMarkers = new Map();
       const loadedPlaceCategories = new Set();
@@ -644,7 +730,9 @@
       function matchesActivityFilters(activity) {
         const matchesInterest = selectedInterests.length === 0 || activity.interests.some((interest) => selectedInterests.includes(interest));
         const matchesFilter = activeFilter === "All" || activity.filters.includes(activeFilter);
-        const matchesPrice = activePriceFilter === "All" || (activePriceFilter === "Free" && activity.price === "Free");
+        const matchesPrice = activePriceFilter === "All"
+          || (activePriceFilter === "Free" && activity.price === "Free")
+          || activity.priceRange === activePriceFilter;
         return matchesInterest && matchesFilter && matchesPrice;
       }
 
@@ -683,7 +771,7 @@
             return;
           }
           if (!deckExhausted) {
-            deckWrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 17.5 5.5-11.5 3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h2>No matching places</h2><p>${escapeHtml(discoveryMessage)}</p><button class="text-button" id="resetDeck">Clear choices</button></div>`;
+            deckWrap.innerHTML = `<div class="empty-state no-matches"><div class="empty-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 17.5 5.5-11.5 3.2 7 2.2-4 5.1 8.5H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h2>No matching places</h2><p>${escapeHtml(discoveryMessage)}</p><button class="text-button" id="resetDeck">Clear choices</button></div>`;
             document.getElementById("resetDeck").addEventListener("click", () => {
               selectedInterests = [];
               activeFilter = "All";
@@ -714,7 +802,7 @@
           : `<div class="activity-image-placeholder" aria-hidden="true"><span>${escapeHtml(activity.category)}</span></div>`;
         deckWrap.innerHTML = `<article class="activity-card${animate ? " card-enter" : ""}" id="activityCard" aria-label="${escapeHtml(activity.title)}. Swipe right to save or left to pass.">
           ${imageContent}
-          <div class="card-topline"><span class="match-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2Z" fill="currentColor"/></svg>Nearby place</span><span class="distance-label">${escapeHtml(activity.distance)} away</span></div>
+          <div class="card-topline"><span class="distance-label">${escapeHtml(activity.distance)} away</span></div>
           <span class="stamp save" id="saveStamp">LIKE</span><span class="stamp pass" id="passStamp">PASS</span>
           <div class="card-content"><div class="tags">${activity.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div><h2 class="activity-title">${escapeHtml(activity.title)}</h2><p class="activity-description">${escapeHtml(activity.description)}</p><div class="activity-meta"><span class="meta-place"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>${escapeHtml(activity.place)}</span><span class="price">${escapeHtml(activity.price || "Price not listed")}</span></div></div>
         </article>`;
@@ -805,7 +893,22 @@
           list.querySelector("[data-go-discover]").addEventListener("click", () => switchPage("discoverPage"));
           return;
         }
-        list.innerHTML = saved.map((activity) => `<article class="saved-card"><a class="saved-open" href="${escapeHtml(directionsUrl(activity))}" target="_blank" rel="noopener" aria-label="Get directions to ${escapeHtml(activity.title)} at ${escapeHtml(activity.place)}">${activity.image ? `<img src="${escapeHtml(activity.image)}" alt=""/>` : `<span class="saved-image-placeholder" aria-hidden="true">${escapeHtml(activity.category)}</span>`}<div><h2>${escapeHtml(activity.title)}</h2><p>${escapeHtml(activity.place)}${activity.time ? `<br/>${escapeHtml(activity.time)}` : ""}</p><p class="saved-price">${escapeHtml(activity.price || "Price not listed")} · ${escapeHtml(activity.distance)}</p><p class="saved-directions">Get directions →</p></div></a><button class="remove-save" data-remove="${escapeHtml(activity.id)}" aria-label="Remove ${escapeHtml(activity.title)} from saved">×</button></article>`).join("");
+        list.innerHTML = saved.map((activity) => {
+          const isFavorite = favorites.some((item) => item.id === activity.id);
+          const favoriteLabel = isFavorite
+            ? `Remove ${activity.title} from Favorites`
+            : `Add ${activity.title} to Favorites`;
+          return `<article class="saved-card"><a class="saved-open" href="${escapeHtml(directionsUrl(activity))}" target="_blank" rel="noopener" data-saved-activity="${escapeHtml(activity.id)}" aria-label="Preview directions to ${escapeHtml(activity.title)} at ${escapeHtml(activity.place)}">${activity.image ? `<img src="${escapeHtml(activity.image)}" alt=""/>` : `<span class="saved-image-placeholder" aria-hidden="true">${escapeHtml(activity.category)}</span>`}<div><h2>${escapeHtml(activity.title)}</h2><p>${escapeHtml(activity.place)}${activity.time ? `<br/>${escapeHtml(activity.time)}` : ""}</p><p class="saved-price">${escapeHtml(activity.price || "Price not listed")} · ${escapeHtml(activity.distance)}</p><p class="saved-directions">Get directions →</p></div></a><div class="saved-card-actions"><button class="favorite-toggle" type="button" data-favorite-toggle="${escapeHtml(activity.id)}" aria-pressed="${isFavorite}" aria-label="${escapeHtml(favoriteLabel)}" title="${escapeHtml(favoriteLabel)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="${isFavorite ? "currentColor" : "none"}" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="remove-save" data-remove="${escapeHtml(activity.id)}" aria-label="Remove ${escapeHtml(activity.title)} from saved">×</button></div></article>`;
+        }).join("");
+        list.querySelectorAll("[data-saved-activity]").forEach((link) => link.addEventListener("click", (event) => {
+          event.preventDefault();
+          const activity = saved.find((item) => String(item.id) === link.dataset.savedActivity);
+          if (activity) showMapsConfirmation(activity, link, "saved");
+        }));
+        list.querySelectorAll("[data-favorite-toggle]").forEach((button) => button.addEventListener("click", () => {
+          const activity = saved.find((item) => String(item.id) === button.dataset.favoriteToggle);
+          if (activity) toggleFavorite(activity);
+        }));
         list.querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => {
           saved = saved.filter((item) => String(item.id) !== button.dataset.remove);
           updateSaved();
@@ -813,10 +916,45 @@
         }));
       }
 
+      function toggleFavorite(activity) {
+        const isFavorite = favorites.some((item) => item.id === activity.id);
+        favorites = isFavorite
+          ? favorites.filter((item) => item.id !== activity.id)
+          : [...favorites, activity];
+        updateFavorites();
+        updateSaved();
+        showToast(isFavorite ? "Removed from Favorites" : "Added to Favorites");
+      }
+
+      function updateFavorites() {
+        try {
+          localStorage.setItem("sidequest-favorites", JSON.stringify(favorites));
+        } catch { /* Favorites remain available for the current session. */ }
+        const list = document.getElementById("favoritesList");
+        if (!favorites.length) {
+          list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h2>No favorites yet</h2><p>Use the heart buttons in Saved to add activities here.</p><button class="text-button" data-go-saved>Go to Saved</button></div>`;
+          list.querySelector("[data-go-saved]").addEventListener("click", () => switchPage("savedPage"));
+          return;
+        }
+        list.innerHTML = favorites.map((activity) => `<article class="saved-card"><a class="saved-open" href="${escapeHtml(directionsUrl(activity))}" target="_blank" rel="noopener" data-favorite-activity="${escapeHtml(activity.id)}" aria-label="Preview directions to ${escapeHtml(activity.title)} at ${escapeHtml(activity.place)}">${activity.image ? `<img src="${escapeHtml(activity.image)}" alt=""/>` : `<span class="saved-image-placeholder" aria-hidden="true">${escapeHtml(activity.category)}</span>`}<div><h2>${escapeHtml(activity.title)}</h2><p>${escapeHtml(activity.place)}${activity.time ? `<br/>${escapeHtml(activity.time)}` : ""}</p><p class="saved-price">${escapeHtml(activity.price || "Price not listed")} · ${escapeHtml(activity.distance)}</p><p class="saved-directions">Get directions →</p></div></a><button class="remove-save" type="button" data-remove-favorite="${escapeHtml(activity.id)}" aria-label="Remove ${escapeHtml(activity.title)} from Favorites">×</button></article>`).join("");
+        list.querySelectorAll("[data-favorite-activity]").forEach((link) => link.addEventListener("click", (event) => {
+          event.preventDefault();
+          const activity = favorites.find((item) => String(item.id) === link.dataset.favoriteActivity);
+          if (activity) showMapsConfirmation(activity, link, "saved");
+        }));
+        list.querySelectorAll("[data-remove-favorite]").forEach((button) => button.addEventListener("click", () => {
+          favorites = favorites.filter((item) => String(item.id) !== button.dataset.removeFavorite);
+          updateFavorites();
+          updateSaved();
+          showToast("Removed from Favorites");
+        }));
+      }
+
       function switchPage(pageId) {
         document.querySelectorAll(".page").forEach((page) => page.classList.toggle("active", page.id === pageId));
         document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.page === pageId));
         if (pageId === "savedPage") updateSaved();
+        if (pageId === "favoritesPage") updateFavorites();
         if (pageId === "menuPage") updateProfileUI();
         if (pageId === "mapPage") {
           initializeMap();
@@ -928,13 +1066,43 @@
         return request;
       }
 
-      async function searchLocation(query) {
-        const requestGeneration = locationGeneration;
+      function locationSuggestionParts(result) {
+        const address = result.address || {};
+        const displayParts = String(result.display_name || "").split(",").map((part) => part.trim());
+        const locality = address.city || address.town || address.village || address.municipality
+          || address.county || address.state || address.country || result.name || displayParts[0] || "Location";
+        const country = address.country || displayParts[displayParts.length - 1] || "";
+        return {
+          title: locality,
+          subtitle: country && country !== locality ? country : result.type || "Location",
+          label: [locality, country && country !== locality ? country : ""].filter(Boolean).join(", ")
+        };
+      }
+
+      async function findLocationSuggestions(query) {
         const searchUrl = new URL("https://nominatim.openstreetmap.org/search");
         searchUrl.searchParams.set("format", "jsonv2");
         searchUrl.searchParams.set("q", query);
-        searchUrl.searchParams.set("limit", "1");
+        searchUrl.searchParams.set("limit", "5");
+        searchUrl.searchParams.set("addressdetails", "1");
         const results = await fetchNominatim(searchUrl);
+        if (!Array.isArray(results)) throw new Error("OpenStreetMap returned invalid location data.");
+        return results;
+      }
+
+      async function searchLocation(query, selectedResult = null) {
+        const requestGeneration = locationGeneration;
+        let results;
+        if (selectedResult) {
+          results = [selectedResult];
+        } else {
+          const searchUrl = new URL("https://nominatim.openstreetmap.org/search");
+          searchUrl.searchParams.set("format", "jsonv2");
+          searchUrl.searchParams.set("q", query);
+          searchUrl.searchParams.set("limit", "1");
+          searchUrl.searchParams.set("addressdetails", "1");
+          results = await fetchNominatim(searchUrl);
+        }
         if (requestGeneration !== locationGeneration) {
           throw new Error("Location changed before the search finished. Try again.");
         }
@@ -948,7 +1116,7 @@
           throw new Error("OpenStreetMap returned invalid location data.");
         }
         showCurrentLocation({ coords: { latitude, longitude } });
-        const label = String(result.display_name || query).split(",").slice(0, 2).join(", ");
+        const label = locationSuggestionParts(result).label || String(result.display_name || query).split(",").slice(0, 2).join(", ");
         document.getElementById("locationText").textContent = label;
         document.getElementById("mapLocation").textContent = `${label} · nearby places`;
         return label;
@@ -982,6 +1150,43 @@
         placeSearchCache.set(cacheKey, request);
         request.catch(() => placeSearchCache.delete(cacheKey));
         return request;
+      }
+
+      function mockPriceForPlace(place, interest) {
+        const extra = place.extratags || {};
+        if (extra.fee === "no") {
+          return { price: "Free", priceRange: "Free", filters: ["Free"] };
+        }
+
+        const seedText = `${place.osm_type || ""}-${place.osm_id || ""}-${place.name || place.display_name || ""}`;
+        let seed = 0;
+        for (const char of seedText) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+
+        const mockRanges = {
+          "Outdoors": ["Free", "Under 10", "Under 10"],
+          "Food & drink": ["Under 10", "10-25", "10-25", "25-50"],
+          "Music & nightlife": ["10-25", "10-25", "25-50", "Over 50"],
+          "Arts & crafts": ["Free", "Under 10", "10-25"],
+          "Film": ["Under 10", "10-25", "10-25"],
+          "Meet people": ["Free", "Free", "Under 10"]
+        };
+        const ranges = mockRanges[interest] || ["Free", "Under 10", "10-25"];
+        const priceRange = extra.fee === "yes"
+          ? (ranges.find((range) => range !== "Free") || "10-25")
+          : ranges[seed % ranges.length];
+
+        const prices = {
+          "Free": "Free",
+          "Under 10": "€1–10",
+          "10-25": "€10–25",
+          "25-50": "€25–50",
+          "Over 50": "€50+"
+        };
+        return {
+          price: prices[priceRange],
+          priceRange,
+          filters: priceRange === "Free" ? ["Free"] : []
+        };
       }
 
       async function loadNearbyPlaces(interests = selectedInterests) {
@@ -1020,7 +1225,7 @@
             }
 
             const extra = place.extratags || {};
-            const feeIsFree = extra.fee === "no";
+            const mockPrice = mockPriceForPlace(place, category.interest);
             activities.push({
               id: `${place.osm_type}-${place.osm_id}`,
               title: name,
@@ -1030,12 +1235,13 @@
               coordinates: [latitude, longitude],
               hours: extra.opening_hours || null,
               googleReviews: null,
-              price: feeIsFree ? "Free" : null,
+              price: mockPrice.price,
+              priceRange: mockPrice.priceRange,
               image: null,
               description: extra.description || `${category.interest} place listed on OpenStreetMap.`,
               place: place.display_name || name,
               tags: [category.interest],
-              filters: feeIsFree ? ["Free"] : [],
+              filters: mockPrice.filters,
               interests: [category.interest],
               source: "OpenStreetMap"
             });
@@ -1188,7 +1394,6 @@
         }
         document.getElementById("distanceSetting").value = String(settings.distanceKilometers || 8);
         document.getElementById("reminderSetting").checked = settings.reminders !== false;
-        document.getElementById("languageSetting").value = settings.language === "el" ? "el" : "en";
       }
 
       function openAccountPage() {
@@ -1219,7 +1424,7 @@
         groupSize = document.querySelector('[data-people][aria-checked="true"]').dataset.people;
         selectedInterests = [...document.querySelectorAll('[data-interest][aria-checked="true"]')].map((button) => button.dataset.interest);
         syncInterestButtons();
-        const groupLabel = groupSize === "1" ? "just you" : `${groupSize} people`;
+        const groupLabel = groupSize === "solo" ? "Solo" : groupSize === "duo/date" ? "Duo/Date" : "Group";
         document.getElementById("groupSummary").textContent = `Picks for ${groupLabel} · selected for you`;
         document.getElementById("app").classList.remove("onboarding");
         document.getElementById("loadingScreen").hidden = false;
@@ -1258,23 +1463,57 @@
       }
       function closeOverlay(overlay) {
         overlay.classList.remove("open");
+        if (overlay.id === "mapsConfirmOverlay") {
+          pendingMapsActivity = null;
+          pendingMapsShouldSave = false;
+          mapsConfirmationTrigger?.focus();
+          mapsConfirmationTrigger = null;
+        }
       }
 
-      function showDetails(activity = currentActivity) {
-        if (!activity) return;
+      function activityInfoMarkup(activity) {
+        const category = activity.category || "Activity";
+        const distance = activity.distance || "Distance not listed";
         const imageMarkup = activity.image
           ? `<img class="detail-image" src="${escapeHtml(activity.image)}" alt="${escapeHtml(activity.title)}"/>`
-          : `<div class="detail-place-placeholder">${escapeHtml(activity.category)}</div>`;
+          : `<div class="detail-place-placeholder">${escapeHtml(category)}</div>`;
         const detailRows = [
           activity.time && `<div class="detail-row"><span>When</span><strong>${escapeHtml(activity.time)}</strong></div>`,
-          `<div class="detail-row"><span>Distance</span><strong>${escapeHtml(activity.distance)} from you</strong></div>`,
+          `<div class="detail-row"><span>Distance</span><strong>${escapeHtml(distance)} from you</strong></div>`,
           `<div class="detail-row"><span>Address</span><strong>${escapeHtml(activity.place)}</strong></div>`,
           activity.hours && `<div class="detail-row"><span>Opening hours</span><strong>${escapeHtml(activity.hours)}</strong></div>`,
           activity.googleReviews && `<div class="detail-row"><span>Reviews</span><strong>${escapeHtml(activity.googleReviews)}</strong></div>`,
           `<div class="detail-row"><span>Cost</span><strong>${escapeHtml(activity.price || "Not listed")}</strong></div>`,
           activity.source && `<div class="detail-row"><span>Source</span><strong>${escapeHtml(activity.source)}</strong></div>`
         ].filter(Boolean).join("");
-        document.getElementById("detailSheet").innerHTML = `<div class="sheet-handle"></div><button class="close-sheet" data-close aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p class="eyebrow">${escapeHtml(activity.category)} · ${escapeHtml(activity.distance)} away</p><h2 class="sheet-title" id="detailTitle">${escapeHtml(activity.title)}</h2>${imageMarkup}<p class="sheet-copy">${escapeHtml(activity.description)}</p>${detailRows}<button class="primary-button" id="detailSave">Save this place</button>`;
+        return `${imageMarkup}<p class="sheet-copy">${escapeHtml(activity.description || "No description available.")}</p>${detailRows}`;
+      }
+
+      function showMapsConfirmation(activity, trigger = document.activeElement, source = "discover") {
+        pendingMapsActivity = activity;
+        mapsConfirmationTrigger = trigger;
+        pendingMapsShouldSave = source === "discover";
+        const locationLabel = document.getElementById("locationText").textContent;
+        document.getElementById("mapsPreviewTitle").textContent = activity.title;
+        document.getElementById("mapsPreviewAddress").textContent = activity.place;
+        document.getElementById("mapsPreviewLocation").textContent = locationLabel && locationLabel !== "Set location"
+          ? `Starting near ${locationLabel}`
+          : "Starting from your current area";
+        const details = document.getElementById("mapsPreviewDetails");
+        details.innerHTML = source !== "discover"
+          ? `<p class="eyebrow">${escapeHtml(activity.category || "Activity")} · ${escapeHtml(activity.distance || "Distance not listed")} away</p>${activityInfoMarkup(activity)}`
+          : "";
+        details.hidden = source === "discover";
+        document.getElementById("mapsConfirmDescription").textContent = pendingMapsShouldSave
+          ? "This activity will be added to your Saved list before opening directions."
+          : "Review this destination before continuing.";
+        openOverlay("mapsConfirmOverlay");
+        document.getElementById("cancelMapsButton").focus();
+      }
+
+      function showDetails(activity = currentActivity) {
+        if (!activity) return;
+        document.getElementById("detailSheet").innerHTML = `<div class="sheet-handle"></div><button class="close-sheet" data-close aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p class="eyebrow">${escapeHtml(activity.category)} · ${escapeHtml(activity.distance)} away</p><h2 class="sheet-title" id="detailTitle">${escapeHtml(activity.title)}</h2>${activityInfoMarkup(activity)}<button class="primary-button" id="detailSave">Save this place</button>`;
         openOverlay("detailsOverlay");
         document.getElementById("detailSave").addEventListener("click", () => {
           if (!saved.some((item) => item.id === activity.id)) { saved.push(activity); updateSaved(); showToast("Saved to your shortlist"); }
@@ -1306,10 +1545,6 @@
         saveSettings();
         refreshDiscoveryForCategories(selectedInterests);
       });
-      document.getElementById("languageSetting").addEventListener("change", (event) => {
-        settings.language = event.target.value;
-        saveSettings();
-      });
       document.getElementById("reminderSetting").addEventListener("change", (event) => {
         settings.reminders = event.target.checked;
         saveSettings();
@@ -1317,10 +1552,13 @@
       document.getElementById("signOutButton").addEventListener("click", () => {
         profile = null;
         saved = [];
+        favorites = [];
         localStorage.removeItem("sidequest-profile");
         localStorage.removeItem("sidequest-saved");
+        localStorage.removeItem("sidequest-favorites");
         document.getElementById("app").classList.add("onboarding");
         updateSaved();
+        updateFavorites();
         updateProfileUI();
         switchPage("welcomePage");
       });
@@ -1345,12 +1583,31 @@
         renderActivityMarkers();
       }));
       document.getElementById("showPicksButton").addEventListener("click", startDiscovery);
+      document.getElementById("editPeopleButton").addEventListener("click", () => {
+        document.getElementById("app").classList.add("onboarding");
+        switchPage("preferencesPage");
+      });
       document.getElementById("passButton").addEventListener("click", () => advance("pass"));
       document.getElementById("saveButton").addEventListener("click", () => advance("save"));
       document.getElementById("likeButton").addEventListener("click", () => {
         if (!currentActivity) return;
-        showToast("Opening in Maps");
-        window.location.href = directionsUrl(currentActivity);
+        showMapsConfirmation(currentActivity, document.getElementById("likeButton"), "discover");
+      });
+      document.getElementById("cancelMapsButton").addEventListener("click", () => {
+        closeOverlay(document.getElementById("mapsConfirmOverlay"));
+      });
+      document.getElementById("confirmMapsButton").addEventListener("click", () => {
+        if (!pendingMapsActivity) return;
+        const activity = pendingMapsActivity;
+        const shouldSave = pendingMapsShouldSave;
+        const alreadySaved = saved.some((item) => item.id === activity.id);
+        if (shouldSave && !alreadySaved) {
+          saved.push(activity);
+          updateSaved();
+        }
+        closeOverlay(document.getElementById("mapsConfirmOverlay"));
+        showToast(shouldSave && !alreadySaved ? "Saved to your shortlist" : "Opening in Maps");
+        window.location.href = directionsUrl(activity);
       });
       document.getElementById("detailsButton").addEventListener("click", () => showDetails());
       document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => switchPage(item.dataset.page)));
@@ -1379,15 +1636,76 @@
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") document.querySelectorAll(".overlay.open").forEach(closeOverlay);
       });
+      const locationInput = document.getElementById("locationInput");
+      const locationSuggestions = document.getElementById("locationSuggestions");
+      const locationSuggestionStatus = document.getElementById("locationSuggestionStatus");
+
+      locationInput.addEventListener("input", () => {
+        selectedLocationSuggestion = null;
+        locationSuggestionGeneration += 1;
+        const requestGeneration = locationSuggestionGeneration;
+        clearTimeout(locationSuggestionTimer);
+        locationSuggestionResults = [];
+        locationSuggestions.innerHTML = "";
+        locationSuggestions.hidden = true;
+        locationInput.setAttribute("aria-expanded", "false");
+        locationSuggestionStatus.textContent = "";
+
+        const query = locationInput.value.trim();
+        if (query.length < 2) return;
+        locationSuggestionTimer = setTimeout(async () => {
+          locationSuggestionStatus.textContent = "Looking up places…";
+          try {
+            const results = await findLocationSuggestions(query);
+            if (requestGeneration !== locationSuggestionGeneration) return;
+            locationSuggestionResults = results;
+            if (!results.length) {
+              locationSuggestionStatus.textContent = "No matching places found.";
+              return;
+            }
+            locationSuggestions.innerHTML = results.map((result, index) => {
+              const parts = locationSuggestionParts(result);
+              return `<button class="location-suggestion" type="button" role="option" aria-selected="false" aria-label="${escapeHtml(`${parts.title}, ${parts.subtitle}`)}" data-location-suggestion="${index}"><strong>${escapeHtml(parts.title)}</strong><small>${escapeHtml(parts.subtitle)}</small></button>`;
+            }).join("");
+            locationSuggestions.hidden = false;
+            locationInput.setAttribute("aria-expanded", "true");
+            locationSuggestionStatus.textContent = "Choose a city or country to preview it before setting your location.";
+          } catch (error) {
+            if (requestGeneration !== locationSuggestionGeneration) return;
+            locationSuggestionStatus.textContent = `Suggestions unavailable. ${getLocationErrorMessage(error)}`;
+          }
+        }, 400);
+      });
+
+      locationSuggestions.addEventListener("click", (event) => {
+        const suggestionButton = event.target.closest("[data-location-suggestion]");
+        if (!suggestionButton) return;
+        const result = locationSuggestionResults[Number(suggestionButton.dataset.locationSuggestion)];
+        if (!result) return;
+        selectedLocationSuggestion = result;
+        const parts = locationSuggestionParts(result);
+        locationInput.value = parts.label;
+        locationSuggestions.querySelectorAll("[data-location-suggestion]").forEach((button) => {
+          button.setAttribute("aria-selected", String(button === suggestionButton));
+        });
+        locationSuggestionStatus.textContent = `Previewing ${parts.label}. Press Set location to confirm.`;
+      });
+
       document.getElementById("locationForm").addEventListener("submit", async (event) => {
         event.preventDefault();
-        const value = document.getElementById("locationInput").value.trim();
-        if (!value) { document.getElementById("locationInput").focus(); return; }
+        const value = locationInput.value.trim();
+        if (!value) { locationInput.focus(); return; }
+        const selectedResult = selectedLocationSuggestion;
+        locationSuggestionGeneration += 1;
+        clearTimeout(locationSuggestionTimer);
+        locationSuggestions.hidden = true;
+        locationInput.setAttribute("aria-expanded", "false");
+        locationSuggestionStatus.textContent = "";
         const submitButton = event.currentTarget.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         submitButton.textContent = "Searching…";
         try {
-          const label = await searchLocation(value);
+          const label = await searchLocation(value, selectedResult);
           const searchGeneration = locationGeneration;
           closeOverlay(document.getElementById("locationOverlay"));
           await refreshDiscoveryForCategories(selectedInterests);
@@ -1436,6 +1754,7 @@
       updateProfileUI();
       renderCard();
       updateSaved();
+      updateFavorites();
     </script>
   </body>
 </html>
